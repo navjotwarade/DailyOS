@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>Daily Discipline</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--text:#edf3fb;--muted:#9aabc0;--line:#29384d;--accent:#70e1b3;--blue:#82b7ff;--orange:#ffbd69}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#172b42 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:24px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.05;margin:8px 0}.sub{color:var(--muted);margin:8px 0 0}
+button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer}
+button.primary{background:var(--accent);color:#092018;border:0}button:active{transform:scale(.98)}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:22px 0}
+.panel{background:linear-gradient(145deg,#17263a,#101a2a);border:1px solid var(--line);border-radius:20px;padding:18px}
+.progress-head{display:flex;justify-content:space-between;align-items:end;gap:12px}.big{font-size:48px;font-weight:850;letter-spacing:-.05em}.muted{color:var(--muted)}
+.track{height:11px;border-radius:20px;background:#26364b;overflow:hidden;margin:12px 0}.fill{height:100%;background:linear-gradient(90deg,var(--accent),#9be6fa);width:0%;transition:width .25s}
+.stats{display:flex;gap:22px;flex-wrap:wrap}.stats strong{display:block;font-size:20px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 0 10px;gap:12px}.section-head h2{font-size:17px;margin:0}
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.task{display:flex;align-items:center;gap:12px;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:14px;min-height:58px}
+.task input{width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto}.task span{flex:1}.task.done span{text-decoration:line-through;color:#91a5ba}
+.task small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.subtasks{grid-column:1/-1;padding:14px 16px;background:#101a2a;border:1px dashed #3a4b61;border-radius:14px}
+.subtasks h3{margin:0 0 10px;font-size:14px;color:var(--orange)}.subtasks .task{background:transparent;border:0;border-radius:8px;padding:7px 0;min-height:40px}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}.dayname,.day{padding:7px 0;text-align:center;font-size:12px}.dayname{color:var(--muted)}
+.day{border-radius:9px;background:#1a293d;min-height:34px;cursor:pointer;border:1px solid transparent}.day.today{border-color:var(--accent)}.day.selected{background:#285344}.day.other{opacity:.3}.day .dot{display:block;font-size:8px;color:var(--accent);line-height:8px}
+.historyline{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.note{font-size:12px;color:var(--muted);margin-top:12px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#24364c;border:1px solid #50657d;border-radius:12px;padding:12px 16px;display:none;max-width:90%;z-index:5}
+@media(max-width:700px){.hero,.lower{grid-template-columns:1fr}.tasks{grid-template-columns:1fr}.wrap{padding:20px 13px 45px}.big{font-size:42px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="top"><div><div class="eyebrow">Daily operating system</div><h1>Daily Discipline</h1><p class="sub">Small promises. Kept every day.</p></div><button id="todayBtn">↗ Today</button></div>
+<div class="hero">
+ <section class="panel"><div class="progress-head"><div><div class="muted" id="dateLabel">Today</div><div class="big" id="percent">0%</div></div><div class="muted" id="count">0 / 16 complete</div></div><div class="track"><div class="fill" id="bar"></div></div><div class="stats"><div><strong id="doneStat">0</strong><span class="muted">Completed</span></div><div><strong id="leftStat">16</strong><span class="muted">Remaining</span></div><div><strong id="streak">0</strong><span class="muted">Day streak</span></div></div></section>
+ <section class="panel"><div class="eyebrow">Daily check-in</div><h2 style="margin:8px 0">Close the day strong.</h2><p class="muted" style="margin:0">Review what is still unchecked before you call it a day.</p><div class="actions"><button class="primary" id="reviewBtn">Review missing tasks</button><button id="notifyBtn">Enable reminders</button></div><p class="note" id="reminderStatus">For iPhone: add this app to your Home Screen, open it there, then enable notifications. Background midnight delivery needs a push server.</p></section>
+</div>
+<div class="section-head"><h2>Today's checklist</h2><span class="muted" id="selectedDate"></span></div>
+<div class="tasks" id="tasks"></div>
+<div class="lower">
+<section class="panel"><div class="section-head" style="margin:0"><h2>Progress calendar</h2><div class="actions" style="margin:0"><button id="prev">‹</button><button id="next">›</button></div></div><div id="monthTitle" class="muted" style="margin-top:8px"></div><div class="calendar" id="calendar"></div><p class="note">Tap a date to view or edit that day's checklist. A green dot means at least one task was completed.</p></section>
+<section class="panel"><h2 style="margin:0 0 8px">Daily review</h2><div class="muted" id="reviewSummary">No tasks checked yet.</div><div id="missing" style="margin-top:10px"></div><div class="actions"><button id="exportBtn">Export backup</button><button id="resetBtn">Reset this day</button></div><p class="note">Your entries are saved on this device/browser. Export a backup regularly, especially before clearing browser data.</p></section>
+</div>
+</main><div id="toast"></div>
+<script>
+const groups=[
+ {title:"Health & fitness",items:[["workout","Workout"],["walk","10k walk"],["protein","Protein"],["salads","Salads"],["water","Water intake"],["sleep","8 hour sleep"]]},
+ {title:"Sexual wellness & body awareness",items:[["sexualThoughts","Sexual thoughts"],["pelvicFloor","Pelvic floor"],["pelvicBreathing","Pelvic breathing"]]},
+ {title:"Identity & personal growth",items:[["witty","Witty communicator"],["techBro","Tech bro"],["rajBusiness","Raj / fiancé business"],["coldApproach","Cold approach master"],["looksmax","Looksmax / Batman"],["personalBrand","Personal brand"],["industryLeader","Career: industry leader"],["journaling","Journaling"]]}
+];
+const all=groups.flatMap(g=>g.items);let selected=keyDate(new Date()),month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const storeKey="daily-discipline-v1";let data=JSON.parse(localStorage.getItem(storeKey)||"{}");
+function keyDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function getDay(k){return data[k]||{}}
+function save(){localStorage.setItem(storeKey,JSON.stringify(data))}
+function pct(k){let d=getDay(k);return Math.round(all.filter(([id])=>d[id]).length/all.length*100)}
+function toast(s){let t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2500)}
+function render(){
+ const d=getDay(selected),done=all.filter(([id])=>d[id]).length,p=Math.round(done/all.length*100);
+ document.getElementById("dateLabel").textContent=selected===keyDate(new Date())?"Today":new Date(selected+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
+ document.getElementById("percent").textContent=p+"%";document.getElementById("count").textContent=`${done} / ${all.length} complete`;
+ document.getElementById("bar").style.width=p+"%";document.getElementById("doneStat").textContent=done;document.getElementById("leftStat").textContent=all.length-done;
+ document.getElementById("selectedDate").textContent=selected;
+ const taskRoot=document.getElementById("tasks");taskRoot.innerHTML="";
+ groups.forEach(g=>{
+  const heading=document.createElement("div");heading.className="section-head";heading.style.gridColumn="1/-1";heading.innerHTML=`<h2>${g.title}</h2>`;taskRoot.append(heading);
+  g.items.forEach(([id,label])=>{let el=document.createElement("label");el.className="task"+(d[id]?" done":"");el.innerHTML=`<input type="checkbox" ${d[id]?"checked":""}><span>${label}</span>`;el.querySelector("input").onchange=e=>{let day=getDay(selected);day[id]=e.target.checked;data[selected]=day;save();render()};taskRoot.append(el)});
+  if(g.title.startsWith("Sexual")){let hint=document.createElement("div");hint.className="subtasks";hint.style.gridColumn="1/-1";hint.innerHTML="<h3>Consistency over intensity</h3><div class='muted'>Track awareness and practice gently. Do not force or strain.</div>";taskRoot.append(hint)}
+ });
+ document.getElementById("reviewSummary").textContent=`${done} of ${all.length} tasks complete (${p}%).`;
+ let missing=all.filter(([id])=>!d[id]).map(([,label])=>label);
+ document.getElementById("missing").innerHTML=missing.length?missing.map(x=>`<div class="historyline"><span>${x}</span><span class="muted">Pending</span></div>`).join(""):"<p style='color:var(--accent)'>Everything checked off. Great work.</p>";
+ document.getElementById("streak").textContent=calcStreak();
+ renderCalendar();
+}
+function calcStreak(){let n=0,d=new Date();if(pct(keyDate(d))===0)d.setDate(d.getDate()-1);while(pct(keyDate(d))===100){n++;d.setDate(d.getDate()-1)}return n}
+function renderCalendar(){let y=month.getFullYear(),m=month.getMonth();document.getElementById("monthTitle").textContent=month.toLocaleDateString(undefined,{month:"long",year:"numeric"});let root=document.getElementById("calendar");root.innerHTML="";["S","M","T","W","T","F","S"].forEach(x=>{let e=document.createElement("div");e.className="dayname";e.textContent=x;root.append(e)});let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();for(let i=0;i<first;i++){let e=document.createElement("div");root.append(e)}for(let n=1;n<=days;n++){let k=keyDate(new Date(y,m,n)),e=document.createElement("button");e.className="day"+(k===keyDate(new Date())?" today":"")+(k===selected?" selected":"");e.innerHTML=`${n}${getDay(k)&&Object.keys(getDay(k)).length?'<span class="dot">●</span>':''}`;e.onclick=()=>{selected=k;render()};root.append(e)}}
+document.getElementById("todayBtn").onclick=()=>{selected=keyDate(new Date());render()};
+document.getElementById("prev").onclick=()=>{month.setMonth(month.getMonth()-1);renderCalendar()};
+document.getElementById("next").onclick=()=>{month.setMonth(month.getMonth()+1);renderCalendar()};
+document.getElementById("reviewBtn").onclick=()=>{document.getElementById("missing").scrollIntoView({behavior:"smooth",block:"center"});toast("Your pending tasks are listed in Daily review.")};
+document.getElementById("resetBtn").onclick=()=>{if(confirm("Clear all checkmarks for "+selected+"?")){delete data[selected];save();render();toast("Day reset.")}};
+document.getElementById("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="daily-discipline-backup.json";a.click();URL.revokeObjectURL(a.href)};
+let swRegistration=null;
+const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+const isStandalone=window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true;
+async function getSW(){
+ if(!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) return null;
+ try { swRegistration = await navigator.serviceWorker.register("./sw.js"); await navigator.serviceWorker.ready; return swRegistration; }
+ catch(e){ console.error(e); return null; }
+}
+function reminderHelp(message){
+ const el=document.getElementById("reminderStatus"); el.textContent=message;
+}
+document.getElementById("notifyBtn").onclick=async()=>{
+ if(!window.isSecureContext){reminderHelp("Notifications need a secure HTTPS website. Publish this app with GitHub Pages, then open its HTTPS URL.");return;}
+ if(isIOS && !isStandalone){reminderHelp("First install the app: in Safari tap Share → Add to Home Screen. Then launch the new Home Screen icon and tap Enable Reminders there.");toast("Install the app on your Home Screen first.");return;}
+ if(!("Notification" in window)){reminderHelp("Notifications are not available in this browser. Update iOS and use the Home Screen app.");return;}
+ const reg=await getSW();
+ if(!reg){reminderHelp("Could not register the notification service worker. Check that sw.js is published beside index.html over HTTPS.");return;}
+ let permission=Notification.permission;
+ if(permission!=="granted") permission=await Notification.requestPermission();
+ if(permission!=="granted"){
+  reminderHelp("Permission was not granted. On iPhone, open Settings → Notifications → Daily Discipline and allow notifications. Also check Focus settings.");return;
+ }
+ try{
+  await reg.showNotification("Daily Discipline reminders are on",{body:"Test notification successful. Your daily review is ready.",icon:"./icon-192.png",tag:"daily-discipline-test"});
+  reminderHelp("Notifications are allowed. A test alert was sent. The midnight check-in works while the app is open; to deliver at midnight when fully closed, connect a Web Push server.");
+  toast("Test notification sent.");
+ }catch(e){reminderHelp("Permission is granted, but iOS could not display the test alert. Check iPhone notification settings and try again.");}
+};
+function scheduleMidnight(){let now=new Date(),next=new Date(now);next.setHours(24,0,0,0);setTimeout(async()=>{let k=keyDate(new Date()),miss=all.filter(([id])=>!getDay(k)[id]).map(([,label])=>label);if(miss.length&&Notification.permission==="granted"){let reg=await getSW();if(reg)reg.showNotification("Daily Discipline — check-in",{body:`${miss.length} tasks still pending. Open the app to review your day.`,tag:"daily-discipline-midnight"}).catch(()=>{});}else if(miss.length)toast(`${miss.length} tasks still pending. Review your checklist.`);scheduleMidnight()},next-now)}
+getSW();scheduleMidnight();render();
+</script></body></html>
